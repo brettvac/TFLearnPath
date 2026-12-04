@@ -1,7 +1,9 @@
 <?php
 /*
-* @package    TF Learn Path Module
-* @license    GNU General Public License version 3
+* @package        Joomla.Site
+* @subpackage     mod_tflearnpath
+* @version        1.7
+* @license        GNU General Public License version 3
 */
 
 //No direct access

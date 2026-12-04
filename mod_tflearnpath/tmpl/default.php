@@ -1,7 +1,8 @@
 <?php
 /*
-* @package        TF Learn Path Module
-* @version        1.6
+* @package        Joomla.Site
+* @subpackage     mod_tflearnpath
+* @version        1.7
 * @license        GNU General Public License version 3
 */
 
@@ -45,76 +46,94 @@ $pathsItemId    = (int) $params->get('paths_itemid', 0);
 $itemidString   = $pathsItemId ? '&Itemid=' . $pathsItemId : '';
 
 ?>
+
 <div class="tflearn-path">
     <?php
     echo '<h2' . ($titleClass ? ' class="' . $titleClass . '"' : '') . '>' . htmlspecialchars($path['course']->title) . '</h2>';
     ?>
-        <?php if (!empty($path['tabs'])) : ?>
-            <?php
-            $tabsContent    = [];
 
-            foreach ($path['tabs'] as $tab) {
-                $moduleTitle = $tab[0];
-                $lessons     = $tab[1];
-                $lessonOutput = '';
+    <?php if (!empty($path['tabs'])) : ?>
+        <?php
+        $tabsContent = [];
 
-                foreach ($lessons as $lesson) {
-                    
-                    // Instantiate Restriction class and call check_restriction()
-                    $restrictionObj = new Restriction([
-                        'course_id' => $courseId,
-                        'lesson_id' => $lesson->id,
-                        'user_id'   => $user->id
-                    ]);
-                    $restrict = $restrictionObj->check_restriction();
-                    
-                    // Append the dynamic Itemid string to the Route
-                    $url      = Route::_('index.php?option=com_tflearn&view=page&course=' . $courseId . '&id=' . $lesson->id . ($lesson->lesson_type == 'multi' ? '&section=1' : '') . $itemidString);
-                    
-                    // Instantiate the Lesson object with lesson_id
-                    $lessonObj = new Lesson(['lesson_id' => $lesson->id]);
-                    $contents = $lessonObj->get_content();
-                    
-                    $totalPages = count($contents);
-                    $link = ($totalPages || $lesson->description) ? '<a href="' . $url . '">' . htmlspecialchars($lesson->title) . '</a>' : htmlspecialchars($lesson->title);
+        foreach ($path['tabs'] as $tab) {
+            $moduleTitle  = $tab[0];
+            $lessons      = $tab[1];
+            $lessonOutput = '';
 
-                    $lessonOutput .= '<div class="mb-1">';
-                    if ($restrict) {
-                        $lessonOutput .= '<i class="' . $lockIcon . '"></i> ';
-                        $lessonOutput .= '<strong>' . htmlspecialchars($lesson->title) . '</strong>';
-                        $lessonOutput .= '<br><small>' . $restrict . '</small>';
-                    } else {
-                        // Instantiate Completion class and call instance method get_completion()
-                        $completionObj = new Completion([
-                            'user_id'   => $user->id, 
-                            'lesson_id' => $lesson->id
-                        ]);
-                        
-                        $completion = $user->id ? $completionObj->get_completion() : null;
-                        $lessonIcon = $completion ? $completeIcon : $incompleteIcon;
-                        
-                        $lessonOutput .= '<i class="' . $lessonIcon . '"></i> ';
-                       $lessonOutput .= '<strong>' . (($show_ref && $lesson->ref) ? $lesson->ref . '. ' : '') . $link . '</strong>';
+            foreach ($lessons as $lesson) {
+
+                // Instantiate Restriction class and call check_restriction()
+                $restrictionObj = new Restriction([
+                    'course_id' => $courseId,
+                    'lesson_id' => $lesson->id,
+                    'user_id'   => $user->id
+                ]);
+
+                $restrict = $restrictionObj->check_restriction();
+
+                // Append the dynamic Itemid string to the Route
+                $url = Route::_('index.php?option=com_tflearn&view=page&course=' . $courseId . '&id=' . $lesson->id . ($lesson->lesson_type == 'multi' ? '&section=1' : '') . $itemidString);
+
+                // Instantiate the Lesson object with lesson_id
+                $lessonObj = new Lesson(['lesson_id' => $lesson->id]);
+                $contents = $lessonObj->get_content();
+
+                $totalPages = count($contents);
+
+                $link = ($totalPages || $lesson->description)
+                    ? '<a href="' . $url . '">' . htmlspecialchars($lesson->title) . '</a>'
+                    : htmlspecialchars($lesson->title);
+
+                $lessonOutput .= '<div class="mb-1">';
+
+                if (!empty($restrict)) {
+                    // Display lock icon and lesson title
+                    $lessonOutput .= '<i class="' . $lockIcon . '"></i> ';
+                    $lessonOutput .= '<strong>' . htmlspecialchars($lesson->title) . '</strong>';
+
+                    // Support both string and array restriction messages
+                    $messages = is_array($restrict) ? $restrict : [$restrict];
+
+                    foreach ($messages as $message) {
+                        $lessonOutput .= '<br><small>' . htmlspecialchars((string) $message) . '</small>';
                     }
-                    $lessonOutput .= '</div>';
+
+                } else {
+                    // Instantiate Completion class and call instance method get_completion()
+                    $completionObj = new Completion([
+                        'user_id'   => $user->id,
+                        'lesson_id' => $lesson->id
+                    ]);
+
+                    $completion = $user->id ? $completionObj->get_completion() : null;
+                    $lessonIcon = $completion ? $completeIcon : $incompleteIcon;
+
+                    $lessonOutput .= '<i class="' . $lessonIcon . '"></i> ';
+                    $lessonOutput .= '<strong>' . (($show_ref && $lesson->ref) ? $lesson->ref . '. ' : '') . $link . '</strong>';
                 }
-                $tabsContent[] = [$moduleTitle, $lessonOutput];
+
+                $lessonOutput .= '</div>';
             }
 
-            switch ($layout) {
-                case 'accordion':
-                    $display = new Accordion($tabsContent, ['first_open' => 0]);
-                    break;
+            $tabsContent[] = [$moduleTitle, $lessonOutput];
+        }
 
-                case 'tabs':
-                    $display = new Tabs($tabsContent, ['type' => 'tabs']);
-                    break;
+        switch ($layout) {
+            case 'accordion':
+                $display = new Accordion($tabsContent, ['first_open' => 0]);
+                break;
 
-                default:
-                    $display = new Block($tabsContent, ['show_heading' => 1]);
-                    break;
-            }
-            echo $display->display();
-            ?>
-        <?php endif; ?>
+            case 'tabs':
+                $display = new Tabs($tabsContent, ['type' => 'tabs']);
+                break;
+
+            default:
+                $display = new Block($tabsContent, ['show_heading' => 1]);
+                break;
+        }
+
+        echo $display->display();
+        ?>
+    <?php endif; ?>
 </div>

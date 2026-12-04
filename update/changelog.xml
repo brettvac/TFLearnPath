@@ -3,6 +3,16 @@
     <changelog>
         <element>mod_tflearnpath</element>
         <type>module</type>
+        <version>1.7</version>
+        <fix>
+            <item>Fixed restriction message display to support both string and array return values from the check_restriction() method, ensuring backward compatibility with older and newer versions of TF Learn.</item>
+            <item>Fixed PHP array-to-string conversion issues when displaying restriction messages.</item>
+            <item>Updated restriction message rendering to support multiple messages returned as an array.</item>
+        </fix>
+    </changelog>
+    <changelog>
+        <element>mod_tflearnpath</element>
+        <type>module</type>
         <version>1.6</version>
         <addition>
             <item>Added a changelog URL to the module manifest file.</item>

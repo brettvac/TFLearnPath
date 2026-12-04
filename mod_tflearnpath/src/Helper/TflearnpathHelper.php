@@ -1,8 +1,9 @@
 <?php
 /*
-* @package		TF Learn Path Module
-* @version		1.6
-* @license		GNU General Public License version 3
+* @package        Joomla.Site
+* @subpackage     mod_tflearnpath
+* @version        1.7
+* @license        GNU General Public License version 3
 */
 
 namespace Naftee\Module\Tflearnpath\Site\Helper;

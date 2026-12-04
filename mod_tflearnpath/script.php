@@ -1,8 +1,9 @@
 <?php
 /*
-* @package    TF Learnpath Module
-* @version    1.6
-* @license    GNU General Public License version 2 or later; see LICENSE.txt
+* @package        Joomla.Site
+* @subpackage     mod_tflearnpath
+* @version        1.7
+* @license        GNU General Public License version 3
 */
 
 \defined('_JEXEC') or die;
